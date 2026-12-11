@@ -16,7 +16,7 @@ jobs:
         run: |
           mkdir -p ~/gki && cd ~/gki
           git init
-          REPO=https://android.googlesource.com"
+          REPO="https://android.googlesource.com"
           git remote add origin "${REPO}/kernel/common"
           git fetch --depth 1 origin 7c6bbcca33e1
           git checkout FETCH_HEAD
