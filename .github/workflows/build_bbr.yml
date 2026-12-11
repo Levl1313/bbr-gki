@@ -15,10 +15,8 @@ jobs:
       - name: Download GKI 5.10.209 source
         run: |
           mkdir -p ~/gki && cd ~/gki
-          REPO="https://android.googlesource.com"
-          git clone --single-branch --branch common-android12-5.10 "${REPO}/kernel/common" .
-          git checkout 7c6bbcca33e1
-
+          URL="https://android.googlesource.com/kernel/common/+archive/7c6bbcca33e1.tar.gz"
+          curl -sL "$URL" | tar -xz
       - name: Configure and compile tcp_bbr.ko
         run: |
           cd ~/gki
