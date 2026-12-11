@@ -10,8 +10,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison flex libssl-dev make wget curl python3 clang lld llvm
-
+          sudo apt-get install -y bc bison flex libssl-dev make wget curl python3 gcc-aarch64-linux-gnu
       - name: Download GKI 5.10.209 source
         run: |
           mkdir -p ~/gki && cd ~/gki
@@ -20,16 +19,15 @@ jobs:
       - name: Configure and compile tcp_bbr.ko
         run: |
           cd ~/gki 
-          export ARCH=arm64 LLVM=1 LLVM_IAS=1
-          make ARCH=arm64 LLVM=1 gki_defconfig
+          export ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-
+          make gki_defconfig
           ./scripts/config --set-str LOCALVERSION "-android12-9-00016-g7c6bbcca33e1-ab12029497"
           ./scripts/config --disable LOCALVERSION_AUTO
           ./scripts/config -m TCP_CONG_BBR
-          make ARCH=arm64 LLVM=1 olddefconfig
-          make ARCH=arm64 LLVM=1 modules_prepare
-          make ARCH=arm64 LLVM=1 M=net/ipv4 net/ipv4/tcp_bbr.ko
+          make olddefconfig
+          make modules_prepare
+          make M=net/ipv4 net/ipv4/tcp_bbr.ko
           cp net/ipv4/tcp_bbr.ko ${{ github.workspace }}/tcp_bbr.ko
-
       - name: Upload tcp_bbr.ko
         uses: actions/upload-artifact@v4
         with:
