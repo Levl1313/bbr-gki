@@ -15,11 +15,10 @@ jobs:
       - name: Download GKI 5.10.209 source
         run: |
           mkdir -p ~/gki && cd ~/gki
-          git init
-          REPO="https://android.googlesource.com"
-          git remote add origin "${REPO}/kernel/common"
-          git fetch --depth 1 origin 7c6bbcca33e1
-          git checkout FETCH_HEAD
+REPO="https://android.googlesource.com"
+git clone --single-branch --branch android12-5.10 "${REPO}/kernel/common" .
+git checkout 7c6bbcca33e1
+
 
       - name: Configure and compile tcp_bbr.ko
         run: |
