@@ -19,7 +19,8 @@ jobs:
           curl -sL "$URL" | tar -xz
       - name: Configure and compile tcp_bbr.ko
         run: |
-          cd ~/gki
+          cd ~/gki 
+          export ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- LLVM=1
           make ARCH=arm64 LLVM=1 gki_defconfig
           ./scripts/config --set-str LOCALVERSION "-android12-9-00016-g7c6bbcca33e1-ab12029497"
           ./scripts/config --disable LOCALVERSION_AUTO
