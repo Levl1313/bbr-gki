@@ -23,7 +23,7 @@ jobs:
           make gki_defconfig
           ./scripts/config --set-str LOCALVERSION "-android12-9-00016-g7c6bbcca33e1-ab12029497"
           ./scripts/config --disable LOCALVERSION_AUTO
-          ./scripts/config -m TCP_CONG_BBR
+          ./scripts/config -m TCP_CONG_BBR -e TCP_CONG_ADVANCED
           make olddefconfig
           make modules_prepare
           make -j$(nproc) net/ipv4/tcp_bbr.ko 
