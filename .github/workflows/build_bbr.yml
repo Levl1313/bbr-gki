@@ -26,7 +26,7 @@ jobs:
           ./scripts/config -m TCP_CONG_BBR
           make olddefconfig
           make modules_prepare
-          make M=net/ipv4 tcp_bbr.ko
+          make M=net/ipv4 
           cp net/ipv4/tcp_bbr.ko ${{ github.workspace }}/tcp_bbr.ko
       - name: Upload tcp_bbr.ko
         uses: actions/upload-artifact@v4
