@@ -1,0 +1,40 @@
+name: Build tcp_bbr.ko for GKI 5.10.209
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison flex libssl-dev make wget curl python3 clang lld llvm
+
+      - name: Download GKI 5.10.209 source
+        run: |
+          mkdir -p ~/gki && cd ~/gki
+          git init
+          REPO=https://android.googlesource.com"
+          git remote add origin "${REPO}/kernel/common"
+          git fetch --depth 1 origin 7c6bbcca33e1
+          git checkout FETCH_HEAD
+
+      - name: Configure and compile tcp_bbr.ko
+        run: |
+          cd ~/gki
+          make ARCH=arm64 LLVM=1 gki_defconfig
+          ./scripts/config --set-str LOCALVERSION "-android12-9-00016-g7c6bbcca33e1-ab12029497"
+          ./scripts/config --disable LOCALVERSION_AUTO
+          ./scripts/config -m TCP_CONG_BBR
+          make ARCH=arm64 LLVM=1 olddefconfig
+          make ARCH=arm64 LLVM=1 modules_prepare
+          make ARCH=arm64 LLVM=1 M=net/ipv4 net/ipv4/tcp_bbr.ko
+          cp net/ipv4/tcp_bbr.ko ${{ github.workspace }}/tcp_bbr.ko
+
+      - name: Upload tcp_bbr.ko
+        uses: actions/upload-artifact@v4
+        with:
+          name: tcp_bbr_module
+          path: tcp_bbr.ko
